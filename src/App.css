@@ -1,3 +1,12 @@
+/* Renk paleti: renkler sadece burada tanımlanır */
+:root {
+  --ana-renk: #9f1239;
+  --ana-renk-koyu: #881337; /* hover */
+  --basari: #15803d;        /* "sepete eklendi" */
+  --yazi: #1f2937;          /* ana yazı */
+  --cizgi: #e5e7eb;         /* kenarlıklar */
+}
+
 .urun-listesi {
   display: flex; 
   flex-wrap: wrap;
@@ -12,7 +21,7 @@
   flex-direction: column;
   
   width : 200px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--cizgi);
   border-radius: 8px;
   padding: 10px;
   text-align: center;
@@ -29,8 +38,55 @@
     justify-content: space-between;
     align-items:center;
     padding: 20px;
-    border-bottom: 1px solid;
+    border-bottom: 1px solid var(--cizgi);
     border-radius: 50px;
 
-
   }
+.urun-detay {
+  display: flex;
+  gap: 40px;
+  padding: 40px;
+  align-items: flex-start;
+}
+
+.urun-detay img {
+  width: 400px;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--cizgi);
+}
+
+.urun-detay-bilgiler {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.urun-detay-bilgiler .fiyat {
+  font-size: 28px;
+  font-weight: bold;
+  color: var(--ana-renk);
+}
+
+.urun-detay-bilgiler button {
+  background: var(--ana-renk);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 14px;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  max-width: 300px;
+}
+
+.urun-detay-bilgiler button:hover {
+  background: var(--ana-renk-koyu);
+}
+
+/* Sepete eklendikten sonra buton yeşil olsun */
+.urun-detay-bilgiler button.eklendi {
+  background: var(--basari);
+}

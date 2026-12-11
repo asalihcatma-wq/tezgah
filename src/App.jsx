@@ -47,12 +47,14 @@ function UrunDetay(props) {
   return (
     <div className="urun-detay">
       <img src={urun.resim} alt={urun.isim} />
+      <div className="urun-detay-bilgiler">
       <h2>{urun.isim}</h2>
-      <p>Fiyat: {urun.fiyat} TL</p>
+      <p className="fiyat">Fiyat: {urun.fiyat} TL</p>
       <button onClick={() => props.sepeteEkle(urun)}> 
         Sepete Ekle
       </button>
       <p>{urun.aciklama}</p>
+      </div>
     </div>
   );
 }
@@ -67,12 +69,8 @@ function App() {
 
 
   
-
   
-
   
-
-
   return (
     <div>
       <header className="ustbar">
