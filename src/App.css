@@ -90,3 +90,32 @@
 .urun-detay-bilgiler button.eklendi {
   background: var(--basari);
 }
+
+.ustbar a { color: var(--yazi); text-decoration: none; } 
+.ustbar .sepet-link:hover { color: var(--ana-renk); }
+
+.sepet-bos { padding: 80px 20px; text-align: center; }
+
+
+.sepet-sayfasi { display: flex; flex-wrap: wrap; gap: 24px; padding: 40px 20px; align-items: flex-start; }
+.sepet-liste { flex: 1 1 400px; display: flex; flex-direction: column; gap: 16px; }
+
+.sepet-satir { display: flex; align-items: center; gap: 16px; padding: 16px; border: 1px solid var(--cizgi); border-radius: 8px; }
+.sepet-satir img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; }
+.sepet-satir h2 { flex: 1; margin: 0; font-size: 18px; } /* boşluğu isim alsın, fiyat sağa yaslansın */
+.sepet-satir .fiyat { color: var(--ana-renk); font-weight: bold; }
+
+.sepet-ozet { flex: 0 1 280px; padding: 20px; border: 1px solid var(--cizgi); border-radius: 8px; }
+.sepet-ozet p { color: var(--yazi); font-size: 20px; font-weight: bold; }
+
+.adet-secici { display: flex; align-items: center; gap: 12px; border: 1px solid var(--cizgi); border-radius: 999px; padding: 4px; } /* 999px = hap şekli */
+.adet-secici button { width: 32px; height: 32px; border: none; border-radius: 50%; background: transparent; color: var(--ana-renk); font-size: 20px; cursor: pointer; }
+.adet-secici button:hover:not(:disabled) { background: var(--cizgi); }
+.adet-secici button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.sil { border: none; background: none; color: var(--yazi); font-size: 14px; text-decoration: underline; cursor: pointer; }
+.sil:hover { color: var(--ana-renk); }
+
+.sepet-satir { flex-wrap: wrap; } 
+
+.adet-secici input { width: 40px; border: none; background: transparent; color: var(--yazi); font: inherit; text-align: center; }
