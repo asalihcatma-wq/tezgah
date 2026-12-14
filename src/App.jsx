@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 import { Routes, Route, Link} from "react-router";
 import urunler from "./urunler.js";
@@ -10,7 +10,15 @@ import Sepet from "./components/Sepet.jsx";
 
 
 function App() {
-  const [sepet, setSepet] = useState([]);
+const [sepet, setSepet] = useState(() => {
+  const kayitli = localStorage.getItem("sepet");
+  return kayitli ? JSON.parse(kayitli) : [];
+});
+
+useEffect(() => {
+  localStorage.setItem("sepet", JSON.stringify(sepet));
+}, [sepet]);
+}
 
    function sepeteEkle(urun) {
   const bulunan = sepet.find((s) => s.id === urun.id);
@@ -59,6 +67,6 @@ const toplamAdet = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
       </Routes>
     </div>
   );
-}
+
 
 export default App;
