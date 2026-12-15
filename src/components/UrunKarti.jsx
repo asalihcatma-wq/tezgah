@@ -1,12 +1,14 @@
-import { useNavigate } from "react-router";
+import { Link } from "react-router";
 
 function UrunKarti(props) {
-  const navigate = useNavigate();
-  return ( <div  className="urun-karti"  onClick={() => navigate(`/urun/${props.urun.id}`)}> {/*template literal*/} 
-           <img src={props.urun.resim} alt={props.urun.isim} />
-            <h2>{props.urun.isim}</h2>
-            <p>Fiyat: {props.urun.fiyat}  TL</p> 
-          </div>);
+  return (
+    <Link to={`/urun/${props.urun.id}`} className="urun-karti" target="_blank">
+      <img src={props.urun.resim} alt={props.urun.isim} />
+      <h2>{props.urun.isim}</h2>
+      <p>Fiyat: {props.urun.fiyat} TL</p>
+    </Link>
+  );
+  
 }
 
 export default UrunKarti;

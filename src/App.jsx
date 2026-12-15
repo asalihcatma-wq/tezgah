@@ -18,7 +18,17 @@ const [sepet, setSepet] = useState(() => {
 useEffect(() => {
   localStorage.setItem("sepet", JSON.stringify(sepet));
 }, [sepet]);
-}
+
+useEffect(() => {
+  function defterDegisti(e) {
+    if (e.key === "sepet") {
+      setSepet(e.newValue ? JSON.parse(e.newValue) : []);
+    }
+  }
+
+  window.addEventListener("storage", defterDegisti);
+  return () => window.removeEventListener("storage", defterDegisti);
+}, []);
 
    function sepeteEkle(urun) {
   const bulunan = sepet.find((s) => s.id === urun.id);
@@ -67,6 +77,6 @@ const toplamAdet = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
       </Routes>
     </div>
   );
-
+}
 
 export default App;
