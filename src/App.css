@@ -95,7 +95,6 @@
   background: var(--ana-renk-koyu);
 }
 
-/* Sepete eklendikten sonra buton yeşil olsun */
 .urun-detay-bilgiler button.eklendi {
   background: var(--basari);
 }
@@ -128,3 +127,6 @@
 .sepet-satir { flex-wrap: wrap; } 
 
 .adet-secici input { width: 40px; border: none; background: transparent; color: var(--yazi); font: inherit; text-align: center; }
+
+.bilgi { padding: 80px 20px; text-align: center; color: var(--yazi); }
+.bilgi button { margin-top: 16px; padding: 10px 20px; border: none; border-radius: 8px; background: var(--ana-renk); color: white; font-size: 16px; cursor: pointer; }

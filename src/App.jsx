@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import "./App.css";
 import { Routes, Route, Link} from "react-router";
-import urunler from "./urunler.js";
-import UrunKarti from "./components/UrunKarti.jsx";
+import UrunListesi from "./components/UrunListesi.jsx";
 import UrunDetay from "./components/UrunDetay.jsx";
 import Sepet from "./components/Sepet.jsx";
 
@@ -10,6 +9,23 @@ import Sepet from "./components/Sepet.jsx";
 
 
 function App() {
+ 
+const [urunler, setUrunler] = useState([]);
+const [durum, setDurum] = useState("yukleniyor");
+
+useEffect(() => {
+  fetch("/api/urunler")
+    .then((cevap) => {
+      if (!cevap.ok) throw new Error("Sunucu hatası");
+      return cevap.json();
+    })
+    .then((veri) => {
+      setUrunler(veri);
+      setDurum("hazir");
+    })
+    .catch(() => setDurum("hata"));
+}, []);
+
 const [sepet, setSepet] = useState(() => {
   const kayitli = localStorage.getItem("sepet");
   return kayitli ? JSON.parse(kayitli) : [];
@@ -52,9 +68,9 @@ function sepettenSil(id) {
   setSepet(sepet.filter((s) => s.id !== id));
 }
 
-const toplamFiyat  = sepet.reduce((toplam, urun) => toplam + urun.fiyat * urun.adet, 0);
-const toplamAdet = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
-
+const guncelSepet = sepet.map((s) => ({ ...s, ...urunler.find((u) => u.id === s.id) }));
+const toplamFiyat = guncelSepet.reduce((toplam, urun) => toplam + urun.fiyat * urun.adet, 0);
+const toplamAdet = guncelSepet.reduce((toplam, urun) => toplam + urun.adet, 0);
   
   return (
     <div>
@@ -64,15 +80,9 @@ const toplamAdet = sepet.reduce((toplam, urun) => toplam + urun.adet, 0);
       </header>
 
       <Routes>
-        <Route path="/" element={
-          <div className="urun-listesi">
-            {urunler.map((urun) => (
-              <UrunKarti urun={urun} key={urun.id} />
-            ))}
-          </div>
-        } />
-        <Route path="/urun/:id" element={<UrunDetay sepeteEkle={sepeteEkle} />} />
-       <Route path="/sepet" element={<Sepet sepet={sepet} toplamFiyat={toplamFiyat} adetDegistir={adetDegistir} sepettenSil={sepettenSil}  />} />
+      <Route path="/" element={<UrunListesi urunler={urunler} durum={durum} />} />
+      <Route path="/urun/:id" element={<UrunDetay urunler={urunler} durum={durum} sepeteEkle={sepeteEkle} />} />
+            <Route path="/sepet" element={<Sepet sepet={guncelSepet} toplamFiyat={toplamFiyat} adetDegistir={adetDegistir} sepettenSil={sepettenSil} />} />
         
       </Routes>
     </div>

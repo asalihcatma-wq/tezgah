@@ -1,16 +1,24 @@
 import { useState } from "react";
 import { useParams } from "react-router";
-import urunler from "../urunler.js";
 
 function UrunDetay(props) {
   const params = useParams();
   const [eklendi, setEklendi] = useState(false);
-  const urun = urunler.find((u) => u.id === parseInt(params.id));
 
-  if (!urun) {
-    return <h2>Ürün bulunamadı</h2>;
+  if (props.durum === "yukleniyor") {
+    return <p className="bilgi">Ürün yükleniyor...</p>;
   }
 
+  if (props.durum === "hata") {
+    return <p className="bilgi">Ürün yüklenemedi. Sayfayı yenileyip tekrar dene.</p>;
+  }
+
+  const urun = props.urunler.find((u) => u.id === parseInt(params.id));
+
+  if (!urun) {
+    return <h2 className="bilgi">Ürün bulunamadı</h2>;
+  }
+  
   return (
     <div className="urun-detay">
       <img src={urun.resim} alt={urun.isim} />

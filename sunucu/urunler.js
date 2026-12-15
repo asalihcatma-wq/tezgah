@@ -2,7 +2,7 @@ const urunler = [
     {
       id: 1,
       isim: "çaydanlık",
-      fiyat: 100,
+      fiyat: 15000,
       resim: "/urunler/urun1.png",
       aciklama: "Zebra desenli çaydanlık. 1 yıl garantilidir.",
     },
