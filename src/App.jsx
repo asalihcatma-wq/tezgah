@@ -4,6 +4,7 @@ import { Routes, Route, Link} from "react-router";
 import UrunListesi from "./components/UrunListesi.jsx";
 import UrunDetay from "./components/UrunDetay.jsx";
 import Sepet from "./components/Sepet.jsx";
+import Admin from "./components/Admin.jsx";
 
 
 
@@ -63,7 +64,9 @@ function adetDegistir(id, yeniAdet) {
     s.id === id ? { ...s, adet: yeniAdet } : s
   ));
 }
-
+function urunEklendi(yeni) {
+  setUrunler([...urunler, yeni]);
+}
 function sepettenSil(id) {
   setSepet(sepet.filter((s) => s.id !== id));
 }
@@ -82,8 +85,8 @@ const toplamAdet = guncelSepet.reduce((toplam, urun) => toplam + urun.adet, 0);
       <Routes>
       <Route path="/" element={<UrunListesi urunler={urunler} durum={durum} />} />
       <Route path="/urun/:id" element={<UrunDetay urunler={urunler} durum={durum} sepeteEkle={sepeteEkle} />} />
-            <Route path="/sepet" element={<Sepet sepet={guncelSepet} toplamFiyat={toplamFiyat} adetDegistir={adetDegistir} sepettenSil={sepettenSil} />} />
-        
+      <Route path="/sepet" element={<Sepet sepet={guncelSepet} toplamFiyat={toplamFiyat} adetDegistir={adetDegistir} sepettenSil={sepettenSil} />} />
+              <Route path="/admin" element={<Admin urunler={urunler} urunEklendi={urunEklendi} />} />
       </Routes>
     </div>
   );

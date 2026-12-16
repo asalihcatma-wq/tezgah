@@ -18,4 +18,7 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
-])
+  {
+    files: ['sunucu/**/*.js'],
+    languageOptions: { globals: globals.node },
+  },])
