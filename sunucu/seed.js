@@ -4,15 +4,11 @@ import urunler from "./urunler.js";
 
 await mongoose.connect(process.env.MONGODB_URI);
 
-const sayi = await Urun.countDocuments();
+const kayitlilar = await Urun.find();
+const isimler = kayitlilar.map((u) => u.isim);
+const yeniler = urunler.filter((u) => !isimler.includes(u.isim));
 
-if (sayi > 0) {
-  console.log(`Veritabanında zaten ${sayi} ürün var, ekleme yapılmadı.`);
-} else {
-  await Urun.insertMany(
-    urunler.map((u) => ({ isim: u.isim, fiyat: u.fiyat, resim: u.resim, aciklama: u.aciklama }))
-  );
-  console.log(`${urunler.length} ürün eklendi.`);
-}
+await Urun.insertMany(yeniler.map((u) => ({ ...u, resim: u.resimler[0] })));
+console.log(`${yeniler.length} ürün eklendi.`);
 
 await mongoose.disconnect();

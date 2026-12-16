@@ -279,3 +279,25 @@
   flex-direction: column;
   gap: 12px;
 }
+
+.kucuk-resimler {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.kucuk-resimler button {
+  padding: 0;
+  border: 2px solid var(--cizgi);
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+}
+.kucuk-resimler button.secili {
+  border-color: var(--ana-renk);
+}
+.urun-detay .kucuk-resimler img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border: none;
+}
