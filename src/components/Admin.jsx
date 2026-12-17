@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Giris from "./Giris.jsx";
+import Siparisler from "./Siparisler.jsx";
 
 const bosForm = { isim: "", fiyat: "", resim: "", aciklama: "" };
 
@@ -118,6 +119,7 @@ function Admin(props) {
       </form>
 
       <div className="admin-liste">
+        <Siparisler token={token} />
         <h2>Ürünler ({props.urunler.length})</h2>
         <button className="sil" onClick={cikis}>
           Çıkış yap

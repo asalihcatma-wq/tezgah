@@ -56,6 +56,9 @@ function UrunDetay(props) {
         >
           {eklendi ? "Sepete Eklendi" : "Sepete Ekle"}{" "}
         </button>
+        <button className="hemen-al" onClick={() => props.hemenAl(urun)}>
+          Hemen Al
+        </button>
         <p>{urun.aciklama}</p>
       </div>
     </div>

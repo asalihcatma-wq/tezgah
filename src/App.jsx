@@ -1,12 +1,13 @@
 import { useState, useEffect } from "react";
 import "./App.css";
-import { Routes, Route, Link } from "react-router";
+import { Routes, Route, Link, useNavigate } from "react-router";
 import UrunListesi from "./components/UrunListesi.jsx";
 import UrunDetay from "./components/UrunDetay.jsx";
 import Sepet from "./components/Sepet.jsx";
 import Admin from "./components/Admin.jsx";
 
 function App() {
+  const navigate = useNavigate();
   const [urunler, setUrunler] = useState([]);
   const [durum, setDurum] = useState("yukleniyor");
 
@@ -67,7 +68,11 @@ function App() {
   function sepettenSil(id) {
     setSepet(sepet.filter((s) => s.id !== id));
   }
-
+  function hemenAl(urun) {
+    const sepette = sepet.some((s) => s.id === ____);
+    if (!sepette) sepeteEkle(urun);
+    navigate("/sepet");
+  }
   const guncelSepet = sepet.map((s) => ({
     ...s,
     ...urunler.find((u) => u.id === s.id),
@@ -102,6 +107,7 @@ function App() {
               urunler={urunler}
               durum={durum}
               sepeteEkle={sepeteEkle}
+              hemenAl={hemenAl}
             />
           }
         />
@@ -113,6 +119,7 @@ function App() {
               toplamFiyat={toplamFiyat}
               adetDegistir={adetDegistir}
               sepettenSil={sepettenSil}
+              sepetiBosalt={() => setSepet([])}
             />
           }
         />

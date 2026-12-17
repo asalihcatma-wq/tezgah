@@ -2,6 +2,7 @@ import express from "express";
 import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import Urun from "./Urun.js";
+import Siparis from "./Siparis.js";
 
 const { ADMIN_SIFRE, JWT_GIZLI, MONGODB_URI } = process.env;
 
@@ -54,6 +55,46 @@ app.delete("/api/urunler/:id", girisGerekli, async (req, res) => {
   } catch {
     res.status(400).json({ mesaj: "Ürün silinemedi" });
   }
+});
+
+app.post("/api/siparisler", async (req, res) => {
+  try {
+    const { ad, telefon, adres, kalemler } = req.body;
+    if (!Array.isArray(kalemler) || kalemler.length === 0) {
+      return res.status(400).json({ mesaj: "Sepet boş" });
+    }
+
+    // Sepetteki ürünlerin gerçek hâlini veritabanından al
+    const bulunanlar = await Urun.find({ _id: { $in: kalemler.map((k) => k.id) } });
+    const satirlar = [];
+    let toplam = 0;
+
+    for (const kalem of kalemler) {
+      const urun = bulunanlar.find((u) => u.id === kalem.id);
+      if (!urun) return res.status(400).json({ mesaj: "Sepette satıştan kalkmış ürün var" });
+      if (!Number.isInteger(kalem.adet) || kalem.adet < 1) {
+        return res.status(400).json({ mesaj: "Adet geçersiz" });
+      }
+      if (kalem.adet > urun.stok) {
+        return res.status(400).json({ mesaj: `${urun.isim} için yeterli stok yok` });
+      }
+      urun.stok -= kalem.adet;
+      toplam += urun.fiyat * kalem.adet;
+      satirlar.push({ urunId: urun.id, isim: urun.isim, fiyat: urun.fiyat, adet: kalem.adet });
+    }
+
+    const siparis = await Siparis.create({ ad, telefon, adres, urunler: satirlar, toplam });
+    for (const urun of bulunanlar) await urun.save();
+    res.status(201).json({ id: siparis.id, toplam });
+  } catch (hata) {
+    console.error(hata);
+        const ilkHata = Object.values(hata.errors ?? {})[0];
+    res.status(400).json({ mesaj: ilkHata?.message ?? "Sipariş oluşturulamadı" });
+      }
+});
+
+app.get("/api/siparisler", girisGerekli, async (req, res) => {
+  res.json(await Siparis.find().sort({ createdAt: -1 }));
 });
 
 try {

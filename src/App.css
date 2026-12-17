@@ -403,3 +403,38 @@
 .admin-liste > .sil {
   align-self: flex-end;
 }
+.siparis-formu {
+  margin-top: 16px;
+  padding: 0;
+  border: none;
+}
+.siparis-formu p {
+  font-size: 15px;
+}
+.siparis-formu button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.siparisler,
+.siparis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.siparis {
+  padding: 16px;
+  border: 1px solid var(--cizgi);
+  border-left: 4px solid var(--ana-renk);
+  border-radius: 8px;
+}
+
+.urun-detay-bilgiler button.hemen-al {
+  margin-top: 10px;
+  border: 2px solid var(--ana-renk);
+  background: white;
+  color: var(--ana-renk);
+}
+.urun-detay-bilgiler button.hemen-al:hover {
+  background: var(--ana-renk);
+  color: white;
+}
