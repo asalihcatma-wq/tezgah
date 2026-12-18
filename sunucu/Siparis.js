@@ -22,6 +22,7 @@ const siparisSema = new mongoose.Schema(
     },
     urunler: [{ urunId: String, isim: String, fiyat: Number, adet: Number }],
     toplam: { type: Number, required: true },
+    durum: { type: String, default: "Alındı" },
   },
   { collection: "siparisler", timestamps: true, toJSON: { virtuals: true } },
 );

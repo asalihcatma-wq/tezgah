@@ -438,3 +438,13 @@
   background: var(--ana-renk);
   color: white;
 }
+
+.ust-linkler {
+  display: flex;
+  gap: 20px;
+}
+.siparislerim {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}

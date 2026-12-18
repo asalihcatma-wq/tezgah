@@ -31,6 +31,9 @@ function SiparisFormu(props) {
         setMesaj(veri.mesaj);
         return;
       }
+      const eski = JSON.parse(localStorage.getItem("siparislerim") ?? "[]");
+      const yeni = { id: veri.id, telefon: form.telefon };
+      localStorage.setItem("siparislerim", JSON.stringify([...eski, yeni]));
       props.siparisVerildi(veri.id);
     } catch {
       setMesaj("Sunucuya ulaşılamadı");

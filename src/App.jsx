@@ -5,6 +5,7 @@ import UrunListesi from "./components/UrunListesi.jsx";
 import UrunDetay from "./components/UrunDetay.jsx";
 import Sepet from "./components/Sepet.jsx";
 import Admin from "./components/Admin.jsx";
+import Siparislerim from "./components/Siparislerim.jsx";
 
 function App() {
   const navigate = useNavigate();
@@ -69,7 +70,7 @@ function App() {
     setSepet(sepet.filter((s) => s.id !== id));
   }
   function hemenAl(urun) {
-    const sepette = sepet.some((s) => s.id === ____);
+    const sepette = sepet.some((s) => s.id === urun.id);
     if (!sepette) sepeteEkle(urun);
     navigate("/sepet");
   }
@@ -90,9 +91,14 @@ function App() {
     <div>
       <header className="ustbar">
         <h1>Tezgah</h1>
-        <Link to="/sepet" className="sepet-link">
-          Sepetim ({toplamAdet})
-        </Link>
+        <nav className="ust-linkler">
+          <Link to="/siparislerim" className="sepet-link">
+            Siparişlerim
+          </Link>
+          <Link to="/sepet" className="sepet-link">
+            Sepetim ({toplamAdet})
+          </Link>
+        </nav>
       </header>
 
       <Routes>
@@ -132,7 +138,8 @@ function App() {
               urunSilindi={urunSilindi}
             />
           }
-        />{" "}
+        />
+        <Route path="/siparislerim" element={<Siparislerim />} />
       </Routes>
     </div>
   );

@@ -65,36 +65,78 @@ app.post("/api/siparisler", async (req, res) => {
     }
 
     // Sepetteki ürünlerin gerçek hâlini veritabanından al
-    const bulunanlar = await Urun.find({ _id: { $in: kalemler.map((k) => k.id) } });
+    const bulunanlar = await Urun.find({
+      _id: { $in: kalemler.map((k) => k.id) },
+    });
     const satirlar = [];
     let toplam = 0;
 
     for (const kalem of kalemler) {
       const urun = bulunanlar.find((u) => u.id === kalem.id);
-      if (!urun) return res.status(400).json({ mesaj: "Sepette satıştan kalkmış ürün var" });
+      if (!urun)
+        return res
+          .status(400)
+          .json({ mesaj: "Sepette satıştan kalkmış ürün var" });
       if (!Number.isInteger(kalem.adet) || kalem.adet < 1) {
         return res.status(400).json({ mesaj: "Adet geçersiz" });
       }
       if (kalem.adet > urun.stok) {
-        return res.status(400).json({ mesaj: `${urun.isim} için yeterli stok yok` });
+        return res
+          .status(400)
+          .json({ mesaj: `${urun.isim} için yeterli stok yok` });
       }
       urun.stok -= kalem.adet;
       toplam += urun.fiyat * kalem.adet;
-      satirlar.push({ urunId: urun.id, isim: urun.isim, fiyat: urun.fiyat, adet: kalem.adet });
+      satirlar.push({
+        urunId: urun.id,
+        isim: urun.isim,
+        fiyat: urun.fiyat,
+        adet: kalem.adet,
+      });
     }
 
-    const siparis = await Siparis.create({ ad, telefon, adres, urunler: satirlar, toplam });
+    const siparis = await Siparis.create({
+      ad,
+      telefon,
+      adres,
+      urunler: satirlar,
+      toplam,
+    });
     for (const urun of bulunanlar) await urun.save();
     res.status(201).json({ id: siparis.id, toplam });
   } catch (hata) {
     console.error(hata);
-        const ilkHata = Object.values(hata.errors ?? {})[0];
-    res.status(400).json({ mesaj: ilkHata?.message ?? "Sipariş oluşturulamadı" });
-      }
+    const ilkHata = Object.values(hata.errors ?? {})[0];
+    res
+      .status(400)
+      .json({ mesaj: ilkHata?.message ?? "Sipariş oluşturulamadı" });
+  }
 });
 
 app.get("/api/siparisler", girisGerekli, async (req, res) => {
   res.json(await Siparis.find().sort({ createdAt: -1 }));
+});
+app.post("/api/siparislerim", async (req, res) => {
+  try {
+    const { kayitlar } = req.body;
+    const bulunanlar = await Siparis.find({
+      _id: { $in: kayitlar.map((k) => k.id) },
+    }).sort({ createdAt: -1 });
+    const benim = bulunanlar.filter((s) =>
+      kayitlar.some((k) => k.id === s.id && k.telefon === s.telefon),
+    );
+    res.json(
+      benim.map((s) => ({
+        id: s.id,
+        tarih: s.createdAt,
+        durum: s.durum,
+        toplam: s.toplam,
+        urunler: s.urunler,
+      })),
+    );
+  } catch {
+    res.status(400).json({ mesaj: "Siparişler alınamadı" });
+  }
 });
 
 try {
