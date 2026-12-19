@@ -96,12 +96,103 @@
   font-size: 18px;
 }
 .ustbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
   border-bottom: 1px solid var(--cizgi);
-  border-radius: 50px;
+}
+.ustbar-satir {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 16px 20px 10px;
+}
+.logo {
+  color: var(--ana-renk) !important;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+.ust-arama {
+  flex: 1;
+  display: flex;
+  max-width: 560px;
+  background: #f3f4f6;
+  border: 2px solid transparent;
+  border-radius: 8px;
+}
+.ust-arama:focus-within {
+  border-color: var(--ana-renk);
+  background: white;
+}
+.ust-arama input {
+  flex: 1;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  font: inherit;
+  outline: none;
+}
+.ust-arama button {
+  padding: 0 18px;
+  border: none;
+  border-radius: 0 6px 6px 0;
+  background: var(--ana-renk);
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+.ust-linkler {
+  margin-left: auto;
+  font-size: 15px;
+}
+.ust-linkler a,
+.ust-linkler .cikis-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ust-linkler a:hover,
+.ust-linkler .cikis-link:hover {
+  color: var(--ana-renk);
+}
+.sepet-link {
+  position: relative;
+}
+.rozet {
+  position: absolute;
+  top: -10px;
+  left: 12px;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ana-renk);
+  color: white;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+}
+.kategori-seridi {
+  display: flex;
+  gap: 24px;
+  padding: 0 20px;
+  overflow-x: auto;
+  font-size: 15px;
+}
+.kategori-seridi a {
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+.kategori-seridi a:hover,
+.kategori-seridi a.secili {
+  color: var(--ana-renk);
+  border-bottom-color: var(--ana-renk);
+}
+.sonuc-baslik {
+  padding: 24px 50px 0;
+  font-weight: bold;
 }
 .urun-detay {
   display: flex;
@@ -447,4 +538,19 @@
   max-width: 720px;
   margin: 0 auto;
   padding: 40px 20px;
+}
+.cikis-link,
+.admin-form button.mod-degistir {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--yazi);
+  font: inherit;
+  font-weight: normal;
+  cursor: pointer;
+}
+.cikis-link:hover,
+.admin-form button.mod-degistir:hover {
+  background: none;
+  color: var(--ana-renk);
 }

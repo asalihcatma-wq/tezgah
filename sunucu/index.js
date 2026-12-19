@@ -3,6 +3,8 @@ import mongoose from "mongoose";
 import jwt from "jsonwebtoken";
 import Urun from "./Urun.js";
 import Siparis from "./Siparis.js";
+import bcrypt from "bcryptjs";
+import Musteri from "./Musteri.js";
 
 const { ADMIN_SIFRE, JWT_GIZLI, MONGODB_URI } = process.env;
 
@@ -16,7 +18,8 @@ app.use(express.json());
 function girisGerekli(req, res, next) {
   const token = req.headers.authorization?.replace("Bearer ", "");
   try {
-    jwt.verify(token, JWT_GIZLI);
+    const veri = jwt.verify(token, JWT_GIZLI);
+    if (veri.rol !== "admin") throw new Error("Admin değil");
   } catch {
     return res.status(401).json({ mesaj: "Önce giriş yapmalısın" });
   }
@@ -29,6 +32,49 @@ app.post("/api/giris", (req, res) => {
   }
   const token = jwt.sign({ rol: "admin" }, JWT_GIZLI, { expiresIn: "8h" });
   res.json({ token });
+});
+
+function uyeCevabi(musteri) {
+  const token = jwt.sign({ rol: "musteri", id: musteri.id }, JWT_GIZLI, {
+    expiresIn: "7d",
+  });
+  return { token, ad: musteri.ad };
+}
+
+app.post("/api/uye/kayit", async (req, res) => {
+  try {
+    const { ad, eposta, sifre } = req.body;
+    if (typeof sifre !== "string" || sifre.length < 8) {
+      return res.status(400).json({ mesaj: "Şifre en az 8 karakter olmalı" });
+    }
+    if (Buffer.byteLength(sifre) > 72) {
+      return res.status(400).json({ mesaj: "Şifre çok uzun" });
+    }
+    const sifreHash = await bcrypt.hash(sifre, 10);
+    const musteri = await Musteri.create({ ad, eposta, sifreHash });
+    res.status(201).json(uyeCevabi(musteri));
+  } catch (hata) {
+    if (hata.code === 11000) {
+      return res
+        .status(400)
+        .json({ mesaj: "Bu e-posta ile zaten üye olunmuş" });
+    }
+    const ilkHata = Object.values(hata.errors ?? {})[0];
+    res.status(400).json({ mesaj: ilkHata?.message ?? "Kayıt olunamadı" });
+  }
+});
+
+app.post("/api/uye/giris", async (req, res) => {
+  const { eposta, sifre } = req.body ?? {};
+  const musteri = await Musteri.findOne({
+    eposta: String(eposta).toLowerCase().trim(),
+  });
+  const dogru =
+    musteri && (await bcrypt.compare(String(sifre), musteri.sifreHash));
+  if (!dogru) {
+    return res.status(401).json({ mesaj: "E-posta veya şifre yanlış" });
+  }
+  res.json(uyeCevabi(musteri));
 });
 
 app.get("/api/urunler", async (req, res) => {

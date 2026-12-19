@@ -1,16 +1,40 @@
 import { useState, useEffect } from "react";
 import "./App.css";
-import { Routes, Route, Link, useNavigate } from "react-router";
+import {
+  Routes,
+  Route,
+  Link,
+  useNavigate,
+  useSearchParams,
+  useLocation,
+} from "react-router";
 import UrunListesi from "./components/UrunListesi.jsx";
 import UrunDetay from "./components/UrunDetay.jsx";
 import Sepet from "./components/Sepet.jsx";
 import Admin from "./components/Admin.jsx";
 import Siparislerim from "./components/Siparislerim.jsx";
+import UyeGiris from "./components/UyeGiris.jsx";
+import { User, Package, ShoppingCart, LogOut } from "lucide-react";
 
 function App() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [params] = useSearchParams();
   const [urunler, setUrunler] = useState([]);
   const [durum, setDurum] = useState("yukleniyor");
+  const [uye, setUye] = useState(() =>
+    JSON.parse(localStorage.getItem("uye") ?? "null"),
+  );
+
+  function uyeGirdi(veri) {
+    localStorage.setItem("uye", JSON.stringify(veri));
+    setUye(veri);
+  }
+
+  function cikisYap() {
+    localStorage.removeItem("uye");
+    setUye(null);
+  }
 
   useEffect(() => {
     fetch("/api/urunler")
@@ -87,17 +111,75 @@ function App() {
     0,
   );
 
+  const kategoriler = [...new Set(urunler.map((u) => u.kategori))];
+  const seciliKategori = params.get("kategori");
+
+  const aranan = params.get("ara") ?? "";
+  const tumUrunler = location.pathname === "/" && !seciliKategori && !aranan;
+
+  function aramaYap(e) {
+    e.preventDefault();
+    const kelime = e.target.ara.value.trim();
+    navigate(kelime ? `/?ara=${encodeURIComponent(kelime)}` : "/");
+  }
+
   return (
     <div>
       <header className="ustbar">
-        <h1>Tezgah</h1>
-        <nav className="ust-linkler">
-          <Link to="/siparislerim" className="sepet-link">
-            Siparişlerim
+        <div className="ustbar-satir">
+          <Link to="/" className="logo">
+            tezgah
           </Link>
-          <Link to="/sepet" className="sepet-link">
-            Sepetim ({toplamAdet})
+
+          <form className="ust-arama" role="search" onSubmit={aramaYap}>
+            <input
+              key={____}
+              name="ara"
+              type="search"
+              defaultValue={aranan}
+              placeholder="Ürün ara"
+              aria-label="Ürün ara"
+            />
+            <button>Ara</button>
+          </form>
+
+          <nav className="ust-linkler">
+            {uye ? (
+              <button className="cikis-link" onClick={cikisYap}>
+                <LogOut size={20} />
+                {uye.ad} · Çıkış
+              </button>
+            ) : (
+              <Link to="/uye">
+                <User size={20} />
+                Giriş Yap
+              </Link>
+            )}
+            <Link to="/siparislerim">
+              <Package size={20} />
+              Siparişlerim
+            </Link>
+            <Link to="/sepet" className="sepet-link">
+              <ShoppingCart size={20} />
+              Sepetim
+              {toplamAdet > 0 && <span className="rozet">{toplamAdet}</span>}
+            </Link>
+          </nav>
+        </div>
+
+        <nav className="kategori-seridi">
+          <Link to="/" className={tumUrunler ? "secili" : ""}>
+            Tüm Ürünler
           </Link>
+          {kategoriler.map((k) => (
+            <Link
+              key={k}
+              to={`/?kategori=${encodeURIComponent(k)}`}
+              className={k === seciliKategori ? "secili" : ""}
+            >
+              {k}
+            </Link>
+          ))}
         </nav>
       </header>
 
@@ -140,6 +222,7 @@ function App() {
           }
         />
         <Route path="/siparislerim" element={<Siparislerim />} />
+        <Route path="/uye" element={<UyeGiris uyeGirdi={uyeGirdi} />} />
       </Routes>
     </div>
   );
