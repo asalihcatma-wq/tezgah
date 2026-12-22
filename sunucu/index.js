@@ -87,6 +87,73 @@ app.post("/api/uye/giris", async (req, res) => {
   res.json(uyeCevabi(musteri));
 });
 
+app.get("/api/uye/ben", async (req, res) => {
+  const musteri = await Musteri.findById(uyeIdBul(req));
+  if (!musteri) {
+    return res.status(401).json({ mesaj: "Önce giriş yapmalısın" });
+  }
+  res.json({
+    ad: musteri.ad,
+    eposta: musteri.eposta,
+    telefon: musteri.telefon,
+  });
+});
+
+app.patch("/api/uye/ben", async (req, res) => {
+  try {
+    const musteri = await Musteri.findById(uyeIdBul(req));
+    if (!musteri) {
+      return res.status(401).json({ mesaj: "Önce giriş yapmalısın" });
+    }
+
+    const { ad, telefon, eposta, mevcutSifre, yeniSifre } = req.body;
+    const yeniEposta = String(eposta).toLowerCase().trim();
+    const hassas = yeniEposta !== musteri.eposta || Boolean(yeniSifre);
+
+    if (hassas) {
+      const dogru = await bcrypt.compare(
+        String(mevcutSifre),
+        musteri.sifreHash,
+      );
+      if (!dogru) {
+        return res.status(400).json({ mesaj: "Mevcut şifren yanlış" });
+      }
+    }
+
+    if (yeniSifre) {
+      if (typeof yeniSifre !== "string" || yeniSifre.length < 8) {
+        return res
+          .status(400)
+          .json({ mesaj: "Yeni şifre en az 8 karakter olmalı" });
+      }
+      if (Buffer.byteLength(yeniSifre) > 72) {
+        return res.status(400).json({ mesaj: "Yeni şifre çok uzun" });
+      }
+      musteri.sifreHash = await bcrypt.hash(yeniSifre, 10);
+    }
+
+    musteri.ad = ad;
+    musteri.telefon = telefon;
+    musteri.eposta = yeniEposta;
+    await musteri.save();
+    res.json({
+      ad: musteri.ad,
+      eposta: musteri.eposta,
+      telefon: musteri.telefon,
+    });
+  } catch (hata) {
+    if (hata.code === 11000) {
+      return res
+        .status(400)
+        .json({ mesaj: "Bu e-posta başka bir hesapta kayıtlı" });
+    }
+    const ilkHata = Object.values(hata.errors ?? {})[0];
+    res
+      .status(400)
+      .json({ mesaj: ilkHata?.message ?? "Bilgiler güncellenemedi" });
+  }
+});
+
 app.get("/api/urunler", async (req, res) => {
   const urunler = await Urun.find();
   res.json(urunler);

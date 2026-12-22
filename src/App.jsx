@@ -14,7 +14,9 @@ import Sepet from "./components/Sepet.jsx";
 import Admin from "./components/Admin.jsx";
 import Siparislerim from "./components/Siparislerim.jsx";
 import UyeGiris from "./components/UyeGiris.jsx";
-import { User, Package, ShoppingCart, LogOut } from "lucide-react";
+import { User, Package, ShoppingCart } from "lucide-react";
+import HesapMenusu from "./components/HesapMenusu.jsx";
+import HesapBilgileri from "./components/HesapBilgileri.jsx";
 
 function App() {
   const navigate = useNavigate();
@@ -144,26 +146,25 @@ function App() {
           </form>
 
           <nav className="ust-linkler">
+            {!uye && (
+              <Link to="/siparislerim">
+                <Package size={20} />
+                Siparişlerim
+              </Link>
+            )}
+            <Link to="/sepet" className="sepet-link">
+              <ShoppingCart size={20} />
+              Sepetim
+              {toplamAdet > 0 && <span className="rozet">{toplamAdet}</span>}
+            </Link>
             {uye ? (
-              <button className="cikis-link" onClick={cikisYap}>
-                <LogOut size={20} />
-                {uye.ad} · Çıkış
-              </button>
+              <HesapMenusu uye={uye} cikisYap={cikisYap} />
             ) : (
               <Link to="/uye">
                 <User size={20} />
                 Giriş Yap
               </Link>
             )}
-            <Link to="/siparislerim">
-              <Package size={20} />
-              Siparişlerim
-            </Link>
-            <Link to="/sepet" className="sepet-link">
-              <ShoppingCart size={20} />
-              Sepetim
-              {toplamAdet > 0 && <span className="rozet">{toplamAdet}</span>}
-            </Link>
           </nav>
         </div>
 
@@ -226,6 +227,10 @@ function App() {
           element={<Siparislerim token={uye?.token} />}
         />{" "}
         <Route path="/uye" element={<UyeGiris uyeGirdi={uyeGirdi} />} />
+        <Route
+          path="/hesabim"
+          element={<HesapBilgileri uye={uye} uyeGirdi={uyeGirdi} />}
+        />
       </Routes>
     </div>
   );

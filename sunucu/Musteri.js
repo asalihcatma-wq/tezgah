@@ -11,6 +11,11 @@ const musteriSema = new mongoose.Schema(
       trim: true,
       match: [/^\S+@\S+\.\S+$/, "E-posta geçersiz"],
     },
+    telefon: {
+      type: String,
+      default: "",
+      match: [/^(05\d{9})?$/, "Telefon 05 ile başlayan 11 rakam olmalı"],
+    },
     sifreHash: { type: String, required: true },
   },
   { collection: "musteriler", timestamps: true },
