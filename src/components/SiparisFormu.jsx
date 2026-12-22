@@ -18,9 +18,11 @@ function SiparisFormu(props) {
     setMesaj("");
     setGonderiliyor(true);
     try {
+      const headers = { "Content-Type": "application/json" };
+      if (props.token) headers.Authorization = `Bearer ${props.token}`;
       const cevap = await fetch("/api/siparisler", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           ...form,
           kalemler: props.sepet.map((s) => ({ id: s.id, adet: s.adet })),

@@ -1,0 +1,1 @@
+export const DURUMLAR = ["Alındı", "Hazırlanıyor", "Kargoda", "Teslim edildi"];

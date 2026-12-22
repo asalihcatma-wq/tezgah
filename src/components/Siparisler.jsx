@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { DURUMLAR } from "../durumlar.js";
 
 function Siparisler({ token }) {
   const [siparisler, setSiparisler] = useState([]);
@@ -17,6 +18,27 @@ function Siparisler({ token }) {
       .catch(() => setMesaj("Siparişler alınamadı, çıkış yapıp tekrar gir"));
   }, [token]);
 
+  async function durumDegistir(id, durum) {
+    try {
+      const cevap = await fetch(`/api/siparisler/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ durum }),
+      });
+      if (!cevap.ok) {
+        setMesaj("Durum değiştirilemedi");
+        return;
+      }
+      setSiparisler(
+        siparisler.map((s) => (s.id === id ? { ...s, durum: durum } : s)),
+      );
+    } catch {
+      setMesaj("Sunucuya ulaşılamadı");
+    }
+  }
   return (
     <section className="siparisler">
       <h2>Siparişler ({siparisler.length})</h2>
@@ -24,14 +46,28 @@ function Siparisler({ token }) {
       {siparisler.map((s) => (
         <article className="siparis" key={s.id}>
           <strong>
-            #{s.id.slice(-6).toUpperCase()} · {s.toplam.toLocaleString("tr-TR")} TL
+            #{s.id.slice(-6).toUpperCase()} · {s.toplam.toLocaleString("tr-TR")}{" "}
+            TL
           </strong>
           <span>{new Date(s.createdAt).toLocaleString("tr-TR")}</span>
-          <span>{s.ad} · {s.telefon}</span>
+          <span>
+            {s.ad} · {s.telefon}
+          </span>
           <span>{s.adres}</span>
+          <select
+            value={s.durum}
+            onChange={(e) => durumDegistir(s.id, e.target.value)}
+            aria-label="Sipariş durumu"
+          >
+            {DURUMLAR.map((d) => (
+              <option key={d}>{d}</option>
+            ))}
+          </select>
           <ul>
             {s.urunler.map((u) => (
-              <li key={u.urunId}>{u.adet} x {u.isim}</li>
+              <li key={u.urunId}>
+                {u.adet} x {u.isim}
+              </li>
             ))}
           </ul>
         </article>

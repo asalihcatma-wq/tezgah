@@ -34,6 +34,16 @@ app.post("/api/giris", (req, res) => {
   res.json({ token });
 });
 
+function uyeIdBul(req) {
+  const token = req.headers.authorization?.replace("Bearer ", "");
+  try {
+    const veri = jwt.verify(token, JWT_GIZLI);
+    return veri.rol === "musteri" ? veri.id : null;
+  } catch {
+    return null;
+  }
+}
+
 function uyeCevabi(musteri) {
   const token = jwt.sign({ rol: "musteri", id: musteri.id }, JWT_GIZLI, {
     expiresIn: "7d",
@@ -147,6 +157,7 @@ app.post("/api/siparisler", async (req, res) => {
       adres,
       urunler: satirlar,
       toplam,
+      musteriId: uyeIdBul(req),
     });
     for (const urun of bulunanlar) await urun.save();
     res.status(201).json({ id: siparis.id, toplam });
@@ -161,6 +172,39 @@ app.post("/api/siparisler", async (req, res) => {
 
 app.get("/api/siparisler", girisGerekli, async (req, res) => {
   res.json(await Siparis.find().sort({ createdAt: -1 }));
+});
+
+app.patch("/api/siparisler/:id", girisGerekli, async (req, res) => {
+  try {
+    const siparis = await Siparis.findByIdAndUpdate(
+      req.params.id,
+      { durum: req.body.durum },
+      { returnDocument: "after", runValidators: true },
+    );
+    if (!siparis) return res.status(404).json({ mesaj: "Sipariş bulunamadı" });
+    res.json(siparis);
+  } catch {
+    res.status(400).json({ mesaj: "Geçersiz durum" });
+  }
+});
+
+app.get("/api/uye/siparisler", async (req, res) => {
+  const musteriId = uyeIdBul(req);
+  if (!musteriId) {
+    return res.status(401).json({ mesaj: "Önce giriş yapmalısın" });
+  }
+  const siparisler = await Siparis.find({ musteriId: musteriId }).sort({
+    createdAt: -1,
+  });
+  res.json(
+    siparisler.map((s) => ({
+      id: s.id,
+      tarih: s.createdAt,
+      durum: s.durum,
+      toplam: s.toplam,
+      urunler: s.urunler,
+    })),
+  );
 });
 app.post("/api/siparislerim", async (req, res) => {
   try {

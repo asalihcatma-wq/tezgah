@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+export const DURUMLAR = ["Alındı", "Hazırlanıyor", "Kargoda", "Teslim edildi"];
 
 const siparisSema = new mongoose.Schema(
   {
@@ -22,7 +23,8 @@ const siparisSema = new mongoose.Schema(
     },
     urunler: [{ urunId: String, isim: String, fiyat: Number, adet: Number }],
     toplam: { type: Number, required: true },
-    durum: { type: String, default: "Alındı" },
+    durum: { type: String, enum: DURUMLAR, default: "Alındı" },
+    musteriId: { type: String, default: null },
   },
   { collection: "siparisler", timestamps: true, toJSON: { virtuals: true } },
 );

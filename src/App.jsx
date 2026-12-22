@@ -133,7 +133,7 @@ function App() {
 
           <form className="ust-arama" role="search" onSubmit={aramaYap}>
             <input
-              key={____}
+              key={aranan}
               name="ara"
               type="search"
               defaultValue={aranan}
@@ -207,7 +207,7 @@ function App() {
               toplamFiyat={toplamFiyat}
               adetDegistir={adetDegistir}
               sepettenSil={sepettenSil}
-              sepetiBosalt={() => setSepet([])}
+              token={uye?.token}
             />
           }
         />
@@ -221,7 +221,10 @@ function App() {
             />
           }
         />
-        <Route path="/siparislerim" element={<Siparislerim />} />
+        <Route
+          path="/siparislerim"
+          element={<Siparislerim token={uye?.token} />}
+        />{" "}
         <Route path="/uye" element={<UyeGiris uyeGirdi={uyeGirdi} />} />
       </Routes>
     </div>

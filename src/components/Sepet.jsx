@@ -66,7 +66,11 @@ function Sepet(props) {
       <div className="sepet-ozet">
         <h2>Sepet Özeti</h2>
         <p>Toplam: {props.toplamFiyat} TL</p>
-        <SiparisFormu sepet={props.sepet} siparisVerildi={siparisVerildi} />
+        <SiparisFormu
+          sepet={props.sepet}
+          siparisVerildi={siparisVerildi}
+          token={props.token}
+        />{" "}
       </div>
     </div>
   );
