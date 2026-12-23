@@ -8,8 +8,8 @@ import Musteri from "./Musteri.js";
 
 const { ADMIN_SIFRE, JWT_GIZLI, MONGODB_URI } = process.env;
 
-if (!ADMIN_SIFRE || !JWT_GIZLI) {
-  throw new Error(".env dosyasında ADMIN_SIFRE veya JWT_GIZLI eksik");
+if (!ADMIN_SIFRE || !JWT_GIZLI || !MONGODB_URI) {
+  throw new Error("ADMIN_SIFRE, JWT_GIZLI veya MONGODB_URI eksik");
 }
 
 const app = express();
@@ -296,13 +296,7 @@ app.post("/api/siparislerim", async (req, res) => {
   }
 });
 
-try {
-  await mongoose.connect(MONGODB_URI);
-  console.log("MongoDB'ye bağlanıldı");
+await mongoose.connect(MONGODB_URI);
+console.log("MongoDB'ye bağlanıldı");
 
-  app.listen(3000, () => {
-    console.log("Sunucu çalışıyor: http://localhost:3000");
-  });
-} catch (hata) {
-  console.error("MongoDB'ye bağlanılamadı:", hata.message);
-}
+export default app;
